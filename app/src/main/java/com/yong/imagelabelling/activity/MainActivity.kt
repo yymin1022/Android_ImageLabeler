@@ -1,4 +1,4 @@
-package com.yong.imagelabelling
+package com.yong.imagelabelling.activity
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -7,10 +7,9 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
+import com.yong.imagelabelling.main.MainScreen
+import com.yong.imagelabelling.main.MainViewModel
 import com.yong.imagelabelling.ui.theme.MLKitImageLabellingTheme
 
 class MainActivity : ComponentActivity() {
@@ -19,29 +18,16 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             MLKitImageLabellingTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
+                Scaffold(
+                    modifier = Modifier
+                        .fillMaxSize(),
+                ) { innerPadding ->
+                    MainScreen(
+                        modifier = Modifier
+                            .padding(innerPadding),
                     )
                 }
             }
         }
-    }
-}
-
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
-
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    MLKitImageLabellingTheme {
-        Greeting("Android")
     }
 }
