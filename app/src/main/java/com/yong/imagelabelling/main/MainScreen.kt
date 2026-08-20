@@ -12,7 +12,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -24,6 +27,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.yong.imagelabelling.processor.ImageLabelResult
 
 private const val MIMETYPE_IMAGE = "image/*"
 
@@ -49,6 +53,25 @@ fun MainScreen(
             imageBitmap = uiState.imageBitmap,
             onImageSelected = viewModel::onImageSelected,
         )
+
+        // Analyze Button UI
+        AnalyzeButton(
+            modifier = Modifier
+                .padding(top = 16.dp),
+            isAnalyzing = uiState.isAnalyzing,
+            isImageSelected = uiState.imageBitmap != null,
+            onBtnAnalyze = viewModel::onBtnAnalyze,
+        )
+
+        // Analyze Result UI
+        if (!uiState.isAnalyzing) {
+            AnalyzeResult(
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(top = 16.dp),
+                labels = uiState.labels,
+            )
+        }
     }
 }
 
@@ -101,4 +124,77 @@ private fun ImageSelect(
             Text("Select Image")
         }
     }
+}
+
+/**
+ * Analyze Button UI
+ * - Start analyze when clicked
+ */
+@Composable
+private fun AnalyzeButton(
+    modifier: Modifier = Modifier,
+    isAnalyzing: Boolean,
+    isImageSelected: Boolean,
+    onBtnAnalyze: () -> Unit,
+) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Button(
+            modifier = Modifier
+                .fillMaxWidth(),
+            onClick = onBtnAnalyze,
+            enabled = isImageSelected && !isAnalyzing,
+        ) {
+            Text("Start Analyze")
+        }
+
+        if (isAnalyzing) {
+            CircularProgressIndicator(
+                modifier = Modifier
+                    .padding(top = 16.dp),
+            )
+        }
+    }
+}
+
+/**
+ * Analyze Result UI
+ * - Show label result as a scrollable list
+ */
+@Composable
+private fun AnalyzeResult(
+    modifier: Modifier = Modifier,
+    labels: List<ImageLabelResult>,
+) {
+    LazyColumn(
+        modifier = modifier
+            .fillMaxWidth(),
+    ) {
+        items(labels) { label ->
+            AnalyzeResultItem(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 4.dp),
+                label = label,
+            )
+        }
+    }
+}
+
+/**
+ * Analyze Result Item
+ * - Represents each label item
+ */
+@Composable
+private fun AnalyzeResultItem(
+    modifier: Modifier = Modifier,
+    label: ImageLabelResult,
+) {
+    Text(
+        modifier = modifier,
+        text = "${label.label} (${"%.2f".format(label.confidence)})",
+    )
 }
