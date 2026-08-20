@@ -5,10 +5,13 @@ import android.graphics.Bitmap
 import android.graphics.ImageDecoder
 import android.net.Uri
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.yong.imagelabelling.processor.ImageLabelProcessor
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 
 /**
  * Main ViewModel
@@ -23,6 +26,11 @@ class MainViewModel: ViewModel() {
     // Selected image bitmap
     private var imageBitmap: Bitmap? = null
 
+    // Flag for analyzing status
+    private var isAnalyzing = false
+    // Label processor instance
+    private val labelProcessor = ImageLabelProcessor()
+
     /**
      * Update selected [uri] related data
      */
@@ -31,6 +39,29 @@ class MainViewModel: ViewModel() {
         imageUri = uri
         imageBitmap = bitmap
         _uiState.update { it.copy(imageBitmap = bitmap) }
+    }
+
+    /**
+     * On clicked analyze button
+     * - Start image labeling, and update result as UI State
+     */
+    fun onBtnAnalyze() {
+        // Check if already analyzing
+        if (isAnalyzing) return
+
+        // Get target image
+        val targetImage = imageBitmap ?: return
+
+        viewModelScope.launch {
+            isAnalyzing = true
+            _uiState.update { it.copy(isAnalyzing = isAnalyzing, labels = emptyList()) }
+
+            // Get label result
+            val labelResults = labelProcessor.process(targetImage)
+
+            isAnalyzing = false
+            _uiState.update { it.copy(isAnalyzing = isAnalyzing, labels = labelResults) }
+        }
     }
 
     /**
