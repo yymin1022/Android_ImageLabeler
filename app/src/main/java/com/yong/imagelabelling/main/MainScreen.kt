@@ -23,11 +23,16 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
+import android.content.ClipData
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.ClipEntry
+import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.yong.imagelabelling.processor.ImageLabelResult
+import kotlinx.coroutines.launch
 
 private const val MIMETYPE_IMAGE = "image/*"
 
@@ -65,10 +70,16 @@ fun MainScreen(
 
         // Analyze Result UI
         if (!uiState.isAnalyzing) {
+            CopyButton(
+                modifier = Modifier
+                    .padding(top = 16.dp),
+                labels = uiState.labels,
+            )
+
             AnalyzeResult(
                 modifier = Modifier
                     .weight(1f)
-                    .padding(top = 16.dp),
+                    .padding(top = 8.dp),
                 labels = uiState.labels,
             )
         }
@@ -157,6 +168,32 @@ private fun AnalyzeButton(
                     .padding(top = 16.dp),
             )
         }
+    }
+}
+
+/**
+ * Copy Button UI
+ */
+@Composable
+private fun CopyButton(
+    modifier: Modifier = Modifier,
+    labels: List<ImageLabelResult>,
+) {
+    val clipboard = LocalClipboard.current
+    val coroutineScope = rememberCoroutineScope()
+
+    Button(
+        modifier = modifier
+            .fillMaxWidth(),
+        enabled = labels.isNotEmpty(),
+        onClick = {
+            val text = labels.joinToString("\n") { it.label }
+            coroutineScope.launch {
+                clipboard.setClipEntry(ClipEntry(ClipData.newPlainText("Image Labels", text)))
+            }
+        },
+    ) {
+        Text("Copy Result")
     }
 }
 
