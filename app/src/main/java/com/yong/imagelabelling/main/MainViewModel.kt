@@ -58,6 +58,7 @@ class MainViewModel: ViewModel() {
 
             // Get label result
             val labelResults = labelProcessor.process(targetImage)
+                .sortedByDescending { it.confidence }
 
             isAnalyzing = false
             _uiState.update { it.copy(isAnalyzing = isAnalyzing, labels = labelResults) }
